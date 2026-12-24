@@ -1,127 +1,895 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Coal mine to solar model</title>
-<meta name="description" content="Interactive financial model for putting solar or agrivoltaics on closed coal mine land in India.">
-<meta name="claude:search" content="Interactive financial model dashboard for putting solar or agrivoltaics on closed coal mine land in India. Drag sliders for power value, upfront cost, discount rate and solar yield, and compare three options by NPV, IRR, LCOE, payback, carbon and jobs, with cash flow, waterfall and sensitivity charts. Deep green header, white below.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a17);--ink:light-dark(#10231f,#e9f2ee);--mut:light-dark(#4b5f59,#a5b8b1);--line:light-dark(#cfdad6,#2b403a);--deep:light-dark(#00463c,#003029);--lime:#e6f5c8;--soft:light-dark(#eef6df,#14302a);--s1:light-dark(#b57600,#f0b445);--s2:light-dark(#00705f,#7cc7a8);--s3:light-dark(#4257b8,#a3b3ff);--up:light-dark(#00705f,#7cc7a8);--dn:light-dark(#d9503b,#ff8b78)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-.w{max-width:1240px;margin:auto;padding-inline:clamp(16px,4vw,40px)}
-h1,h2,.n{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
-h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:24px}p{margin:0;max-width:72ch}
-:focus-visible{outline:3px solid #ff6f59;outline-offset:2px}a{color:inherit;text-underline-offset:3px}
-header{background:var(--deep);color:#fff;padding-block:26px 30px}
-.kick{color:var(--lime);font-size:15px;margin-bottom:12px}
-.sub{color:var(--lime);margin-top:12px}
-.opt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin-top:26px}
-.opt>div{border-top:4px solid var(--c);padding-top:12px}.opt .n{font-size:clamp(26px,4vw,42px);display:block;margin:4px 0;white-space:nowrap}
-.opt small{font-size:14px;color:#dbe8e3;display:block}
-main{display:grid;grid-template-columns:minmax(0,350px) minmax(0,1fr);gap:clamp(28px,4vw,56px);padding-block:32px 48px;align-items:start}
-.side{display:grid;gap:18px}
-@media(min-width:960px){.side{position:sticky;top:0;max-height:100vh;overflow-y:auto;padding:16px 10px 16px 0}}
-.sl label{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:500}.sl output{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
-.sl input{width:100%;height:32px;margin:0;accent-color:var(--s2);display:block}
-.sl .e{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-button,select,input[type=number]{font:500 16px Inter,sans-serif;min-height:44px;border:1px solid var(--mut);border-radius:4px;background:var(--bg);color:var(--ink);padding:8px 12px}
-button{cursor:pointer}button[aria-pressed=true],.go{background:var(--deep);border-color:var(--deep);color:#fff}
-details{border-top:1px solid var(--line);padding-top:6px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}summary::before{content:"+";width:22px;font-size:20px}details[open]>summary::before{content:"−"}
-.f{display:grid;gap:12px;padding-bottom:12px}.f label{font-size:14px;font-weight:500;display:grid;gap:4px}.f input,.f select{width:100%}
-[aria-invalid=true]{border:2px solid var(--dn)!important}
-.f em{font-style:normal;font-size:13px;font-weight:600;background:var(--soft);border:1px solid var(--line);border-radius:3px;padding:1px 6px;margin-left:4px}
-.crop{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid var(--line);padding-top:10px}.crop b{grid-column:1/-1}
-.charts{display:grid;gap:44px}.cd{display:grid;gap:6px}.cd p{color:var(--mut);font-size:15px}
-svg{display:block;width:100%}svg text{font:13px Inter,sans-serif;fill:var(--mut)}
-table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}th:first-child,td:first-child{text-align:left;padding-left:0}th{font-weight:600}
-.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:12px;align-items:center;font-size:15px;margin-top:8px}
-.bar .t{position:relative;height:26px}.bar i{position:absolute;top:0;bottom:0}.bar u{position:absolute;top:2px;font-size:13px;text-decoration:none;padding-inline:6px;white-space:nowrap}
-.bar .t::after{content:"";position:absolute;left:var(--z,50%);top:-4px;bottom:-4px;width:1.5px;background:var(--ink)}
-.foot{background:var(--soft);padding-block:36px}.foot .g{display:grid;grid-template-columns:1fr 1fr;gap:28px clamp(28px,5vw,64px)}.foot ul{margin:10px 0 0;padding-left:20px;display:grid;gap:8px;font-size:15px}
-#msg{color:var(--dn);font-size:14px;min-height:21px}
-@media(max-width:959px){main{grid-template-columns:minmax(0,1fr)}.foot .g{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){.opt{grid-template-columns:minmax(0,1fr);gap:16px}th,td{padding:8px 4px}table{font-size:13px}.bar{grid-template-columns:minmax(0,1fr);gap:2px}}
-</style></head><body>
-<header><div class="w"><p class="kick">Duke master's project working model. Closed coal mine land in India, reused for solar. <b>Land area and grading cost are placeholders, not a real mine's figures.</b></p>
-<h1 id="ttl"></h1><p class="sub" id="sub"></p><div class="opt" id="opt" aria-live="polite"></div></div></header>
-<main class="w">
-<div class="side"><div class="row" style="justify-content:space-between"><h2>Change the inputs</h2><button id="reset" type="button">Reset</button></div>
-<div id="sl" style="display:grid;gap:14px"></div>
-<div class="row" role="group" aria-label="Currency"><button type="button" data-u="inr">₹ crore</button><button type="button" data-u="usd">US$ million</button></div>
-<div id="msg" role="status"></div>
-<details><summary>Site, closure and carbon</summary><div class="f" id="site"></div></details>
-<details><summary>Crops under the panels</summary><div class="f" id="crops"></div></details></div>
-<div class="charts">
-<section class="cd"><h2>Cash position over the project's life</h2><p id="cumcap"></p><svg id="cum" height="320" role="img" aria-label="Line chart of cumulative cash flow for the three options"></svg></section>
-<section class="cd"><div class="row" style="justify-content:space-between"><h2 id="wt"></h2><div class="row" role="group" aria-label="Option shown"><button type="button" data-s="S1">S1</button><button type="button" data-s="S2">S2</button><button type="button" data-s="S3">S3</button></div></div><p id="wcap"></p><div id="wf"></div></section>
-<section class="cd"><h2 id="tt"></h2><p id="tcap"></p><div id="tor"></div></section>
-<section class="cd"><h2>All results</h2><div id="tab"></div></section>
-</div></main>
-<section class="foot"><div class="w g"><div><h2>How it works</h2><ul>
-<li><b>S1</b> is ground-mount solar. <b>S2</b> raises the panels so crops can grow beneath them. <b>S3</b> adds enhanced rock weathering: crushed basalt spread on the cropped land.</li>
-<li>One crore (cr) is 10 million rupees, and one lakh is 100,000.</li>
-<li>The model runs 25 years of cash flow after tax, at 2026 prices. NPV uses the discount rate with inflation removed.</li>
-<li>Power is valued at what the buyer saves by using it, net of grid losses and charges for Jharkhand.</li>
-<li>Mine closure is charged to all three options, less the closure deposit refund.</li>
-<li>Carbon credits are off by default. No Indian credit had traded by December 9, 2026, and eligibility isn't established.</li>
-<li>This page is a port of the team's Excel model, version 12. Given the same inputs, its results matched the workbook in 12 test cases.</li></ul></div>
-<div><h2>Where the main inputs come from</h2><ul id="src"></ul></div></div></section>
-<script src="model.js"></script>
-<script>{
-const $=i=>document.getElementById(i),{DEFAULTS:D,PLACEHOLDERS:PH,run,scenario}=MineSolar,copy=o=>JSON.parse(JSON.stringify(o));
-const NM={S1:'Ground-mount solar',S2:'Agrivoltaics',S3:'Agrivoltaics + rock weathering'},CL={S1:'var(--s1)',S2:'var(--s2)',S3:'var(--s3)'};
-const pc=(v,d=1)=>v==null?'None':(v*100).toFixed(d).replace('-','−')+'%',nf=(v,d=0)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
-const SL=[['power','Value of solar power',3.14,6.25,.01,v=>'₹'+v.toFixed(2)+'/kWh'],['capex','Upfront cost, ground mount',3.6783195,5.1277785,.01,v=>'₹'+v.toFixed(2)+' cr/MW'],['wacc','Discount rate',.083,.11,.0005,v=>pc(v,2)],['pvout','Solar yield',1287.76,1630.16,1,v=>nf(v)+' kWh/kWp'],['grant','Grant, share of solar cost',0,.3,.01,v=>pc(v,0)],['target','Target return',.083,.11,.0005,v=>pc(v,2)],['farmShare','Farm income to the project',0,1,.01,v=>pc(v,0)]];
-const SI=[['mw','Plant capacity, MW',.1,5000,1],['land','Land available, ha',.1,1e5,1],['grading','Grading cost, ₹ per ha',0,1e8,1],['mineType','Mine type',['Opencast','Underground']],['closeArea','Mine area still to close, ha',0,1e5,1],['closeShare','Closure work still to do, %',0,100,100],['credits','Count carbon credits at US$10 per ton',['No','Yes']],['fx','Rupees per US dollar',1,1000,1],['keep','Crop yield kept under panels, %',0,200,100],['erwYield','Yield gain from rock weathering, %',0,100,100]];
-const CF=[['share','Share of land, %',0,100,100],['yield','Yield, t/ha',0,1000,1],['price','Price, ₹/t',0,1e7,1],['cost','Cost, ₹/ha',0,1e8,1]];
-let p=copy(D),sc='S2',u='inr';
-// Slider positions run 0..n, so each end and the default give the exact sourced value.
-const pos=([k,,a,b,st],v)=>Math.round((v-a)/st),val=([k,,a,b,st],i,n)=>{const v=i>=n?b:a+i*st;return Math.abs(v-D[k])<st*.501?D[k]:v};
-const steps=s=>Math.ceil((s[3]-s[2])/s[4]-1e-9);
-$('sl').innerHTML=SL.map(s=>`<div class="sl"><label for="${s[0]}"><span>${s[1]}</span><output id="o-${s[0]}"></output></label><input type="range" id="${s[0]}" min="0" max="${steps(s)}" step="1"><div class="e"><span>${s[5](s[2])}</span><span>${s[5](s[3])}</span></div></div>`).join('');
-$('site').innerHTML=SI.map(([k,l,a])=>`<label for="${k}"><span>${l}${PH.includes(k)?' <em>Placeholder</em>':''}</span>${Array.isArray(a)?`<select id="${k}">${a.map(x=>`<option>${x}</option>`).join('')}</select>`:`<input type="number" id="${k}" step="any" inputmode="decimal">`}</label>`).join('');
-$('crops').innerHTML='<p style="font-size:14px;color:var(--mut)">Prices are as published in each study, not adjusted for inflation. Shares must total 100% or less; the rest is unplanted.</p>'+D.crops.map((c,i)=>`<div class="crop"><b>${c.name}</b>${CF.map(([k,l])=>`<label for="c${i}-${k}">${l}<input type="number" id="c${i}-${k}" step="any" inputmode="decimal"></label>`).join('')}</div>`).join('');
-const r6=v=>+v.toFixed(6);
-const fill=()=>{for(const s of SL)$(s[0]).value=p[s[0]]>=s[3]?steps(s):pos(s,p[s[0]]);for(const[k,,a,,m]of SI)$(k).value=k==='credits'?(p[k]?'Yes':'No'):Array.isArray(a)?p[k]:r6(p[k]*m);p.crops.forEach((c,i)=>CF.forEach(([k,,,,m])=>$(`c${i}-${k}`).value=r6(c[k]*m)))};
-const unit=()=>u==='usd'?10/p.fx:1,mon=(v,d=1)=>{const x=v*unit(),s=x.toFixed(d);return (+s<0?'−':'')+(u==='usd'?'$':'₹')+Math.abs(+s).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})+(u==='usd'?'M':' cr')},per=(v,d=2)=>v==null?'None':(v<0?'−':'')+(u==='usd'?'$'+Math.abs(v/p.fx).toFixed(d+1):'₹'+Math.abs(v).toFixed(d));
-let R;
-const draw=()=>{const s=$('cum'),W=s.clientWidth,H=320,L=52,B=30,T=W<520?80:12,rt=16,G=W<520?4:12;if(!W||!R)return;const k=unit(),S=['S1','S2','S3'].map(i=>R[i].cum.map(v=>v*k)),all=S.flat();
-let lo=Math.min(0,...all),hi=Math.max(0,...all);const raw=(hi-lo)/5,g=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(x=>x*g).find(x=>x>=raw);lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
-const X=t=>L+t/25*(W-L-rt),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);let o='';for(let i=Math.round(lo/st);i<=Math.round(hi/st);i++)o+=`<line x1="${L}" x2="${W-rt}" y1="${Y(i*st)}" y2="${Y(i*st)}" style="stroke:var(${i?'--line':'--ink'})"/><text x="${L-8}" y="${Y(i*st)+4}" text-anchor="end">${nf(+(i*st).toFixed(2),st<1?1:0)}</text>`;
-for(let t=0;t<=25;t+=5)o+=`<text x="${X(t)}" y="${H-8}" text-anchor="${t?'middle':'start'}">${t?t:'Year 0'}</text>`;
-S.forEach((d,i)=>o+=`<polyline points="${d.map((v,t)=>X(t)+','+Y(v)).join(' ')}" style="fill:none;stroke:${Object.values(CL)[i]};stroke-width:3;stroke-linejoin:round${i===2?';stroke-dasharray:7 5':''}"/>`);
-['S1','S2','S3'].forEach((n,i)=>o+=`<line x1="${L+12}" x2="${L+36}" y1="${G+12+i*20}" y2="${G+12+i*20}" style="stroke:${CL[n]};stroke-width:3${i===2?';stroke-dasharray:7 5':''}"/><text x="${L+44}" y="${G+16+i*20}" style="fill:var(--ink)">${NM[n]}</text>`);s.innerHTML=o};
-const show=()=>{R=run(p);const O=['S1','S2','S3'].map(i=>R[i]),best=O.reduce((a,b)=>b.npv>a.npv?b:a),pos3=O.filter(x=>x.npv>0).length;
-for(const s of SL)$('o-'+s[0]).textContent=s[5](p[s[0]]);
-$('ttl').textContent=pos3===0?'None of the three options pays for itself at these settings':`${NM[best.id]} is worth the most: ${mon(best.npv)} in today's money`;
-$('sub').textContent=pos3===0?`${NM[best.id]} comes closest. Power would need to be worth ${per(best.breakeven)} per kWh for it to earn the target return.`:pos3===3?'All three options have a positive net present value (NPV) after tax and mine closure.':`${pos3} of the 3 options ${pos3===1?'has':'have'} a positive net present value (NPV) after tax and mine closure.`;
-$('opt').innerHTML=O.map(x=>`<div style="--c:${{S1:'#f0b445',S2:'#7cc7a8',S3:'#a3b3ff'}[x.id]}"><small>${NM[x.id]}</small><span class="n">${mon(x.npv)}</span><small>NPV. ${x.irr==null?'No return':pc(x.irr)+' real return'}, ${x.payback?'paid back in year '+x.payback:'never paid back'}</small></div>`).join('');
-$('cumcap').textContent=`Cumulative cash after tax, before discounting, ${u==='usd'?'US$ million':'₹ crore'} at 2026 prices. The line crosses zero in the payback year.`;
-const x=R[sc],b=x.bridge,it=[['Power savings',b.own],['Farm, credits and other revenue',b.other],['Operation and maintenance',b.om],['Grid charges and duty',b.grid],['Soil, farm and rock costs',b.soil],['Upfront cost and site works',b.capex],['Grant',b.grant],['Inverter replacement',b.inverter],['Tax',b.tax],['Mine closure, net of refund',b.closure]].filter(i=>Math.abs(i[1])>1e-9);
-let c=0;const q=it.map(([n,v])=>{const a=c;c+=v;return[n,v,Math.min(a,c),Math.max(a,c)]});q.push(['Net present value',c,Math.min(0,c),Math.max(0,c),1]);const lo=Math.min(...q.map(i=>i[2])),hi=Math.max(...q.map(i=>i[3])),sp=(hi-lo)||1,P=v=>(v-lo)/sp*78+(lo<0?2:0);
-$('wt').textContent='From power savings to NPV';$('wcap').textContent=`${NM[sc]}. Each bar is a value in today's money, and the last is what's left.`;
-$('wf').innerHTML=q.map(([n,v,a,z,tot])=>`<div class="bar" style="--z:${P(0)}%"><span${tot?' style="font-weight:600"':''}>${n}</span><div class="t"><i style="left:${P(a)}%;width:${Math.max(.4,P(z)-P(a))}%;background:${tot?CL[sc]:v<0?'var(--dn)':'var(--up)'}"></i><u style="left:${P(z)}%">${mon(v)}</u></div></div>`).join('');
-const tn=SL.filter(s=>s[0]!=='target').map(s=>[s[1],...[s[2],s[3]].map(v=>[s[5](v),scenario({...p,[s[0]]:v},sc).npv-x.npv])]).sort((m,n)=>Math.max(Math.abs(n[1][1]),Math.abs(n[2][1]))-Math.max(Math.abs(m[1][1]),Math.abs(m[2][1]))),mx=Math.max(...tn.flatMap(t=>[Math.abs(t[1][1]),Math.abs(t[2][1])]))||1;
-$('tt').textContent=`${tn[0][0]} moves NPV the most`;$('tcap').textContent=`${NM[sc]}. Change in NPV when each input goes to the low or high end of its sourced range and the rest stay put.`;
-$('tor').innerHTML=tn.map(t=>`<div class="bar"><span>${t[0]}<br><small style="color:var(--mut)">${t[1][0]} to ${t[2][0]}</small></span><div class="t">${[t[1],t[2]].filter(e=>Math.abs(e[1])>1e-9).map(e=>{const s=e[1]<0?'right':'left',w=Math.abs(e[1])/mx*31;return`<i style="${s}:50%;width:${w}%;background:${e[1]<0?'var(--dn)':'var(--up)'}"></i><u style="${s}:${50+w}%">${e[1]>0?'+':''}${mon(e[1],e[1]*unit()>-1&&e[1]*unit()<1?1:0)}</u>`}).join('')}</div></div>`).join('');
-const T=[['NPV',x=>mon(x.npv)],['NPV per hectare',x=>u==='usd'?'$'+nf(x.npvPerHa*100/p.fx)+'k':'₹'+nf(x.npvPerHa,1)+' lakh'],['Real return (IRR)',x=>pc(x.irr)],['Return above target',x=>x.margin==null?'None':(x.margin*100).toFixed(1).replace('-','−')+' pts'],['Power value to break even, per kWh',x=>per(x.breakeven)],['Cost of power (LCOE), per kWh',x=>per(x.lcoe)],['Payback year',x=>x.payback??'None'],['Lowest debt cover',x=>x.dscr==null?'None':x.dscr.toFixed(2)+'×'],['Upfront investment',x=>mon(x.upfront)],['Land needed, ha',x=>nf(x.land)+(x.land>p.land*1.000001?' (too big)':'')],['Cropped land, ha',x=>nf(x.cropHa)],['Farm net income, year 1',x=>mon(x.farmNet)],['Farmers\' share, today\'s value',x=>mon(x.npvFarmers)],['Power in year 1, MWh',x=>nf(x.gen1)],['CO₂ avoided, million t',x=>nf(x.co2Avoided/1e6,2)],['CO₂ removed by rock, t',x=>nf(x.co2Removed)],['Jobs to build and run, job-years',x=>nf(x.jobs)],['Jobs over the life, job-years',x=>nf(x.jobsLife)]];
-$('tab').innerHTML=`<table><thead><tr><th>Result</th><th>S1</th><th>S2</th><th>S3</th></tr></thead><tbody>${T.map(([n,f])=>`<tr><td>${n}</td>${O.map(x=>`<td>${f(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-document.querySelectorAll('[data-s]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.s===sc));document.querySelectorAll('[data-u]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.u===u));draw()};
-const read=()=>{const n=copy(p);let err='';const num=(id,l,a,b,m)=>{const e=$(id),v=e.valueAsNumber,ok=v>=a&&v<=b;e.setAttribute('aria-invalid',!ok);if(!ok&&!err)err=`${l} must be from ${a} to ${nf(b)}.`;return v/m};
-for(const[k,l,a,b,m]of SI)n[k]=k==='credits'?$(k).value==='Yes':Array.isArray(a)?$(k).value:num(k,l.split(',')[0],a,b,m);
-n.crops.forEach((c,i)=>CF.forEach(([k,l,a,b,m])=>c[k]=num(`c${i}-${k}`,c.name+' '+l.split(',')[0].toLowerCase(),a,b,m)));
-if(!err&&n.crops.reduce((s,c)=>s+c.share,0)>1.000001)err='Crop shares add up to more than 100%.';
-if(!err&&n.land!==p.land&&p.closeArea===p.land&&n.closeArea===p.closeArea){n.closeArea=n.land;$('closeArea').value=r6(n.land)}
-$('msg').textContent=err?err+' Results show the last valid inputs.':'';if(!err){p=n;show();save()}};
-const KEY='mine-solar-v2',save=()=>{try{localStorage.setItem(KEY,JSON.stringify({p,sc,u}))}catch{}};
-$('sl').addEventListener('input',e=>{const s=SL.find(s=>s[0]===e.target.id);p[s[0]]=val(s,+e.target.value,steps(s));show();save()});
-for(const i of['site','crops'])$(i).addEventListener('input',read);
-document.addEventListener('click',e=>{const d=e.target.dataset||{};if(d.s)sc=d.s;else if(d.u)u=d.u;else return;show();save()});
-$('reset').addEventListener('click',()=>{p=copy(D);$('msg').textContent='';document.querySelectorAll('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));fill();show();save()});
-$('src').innerHTML=[['Value of power','Central Coalfields savings in FY25, scaled to the 2026-27 tariff','JSERC order for DVC','https://jserc.org/pdf/tariff_order/DVC-2026.pdf'],['Upfront cost','Indian module price from November 2026','Premier Energies earnings call','https://stockanalysis.com/quote/nse/PREMIERENE/transcripts/716159-q2-26-27/'],['Discount rate','8.3% to 11.0% for Indian solar','IEEFA and University of Oxford','https://ieefa.org/sites/default/files/2025-12/DP_Review%20Paper_RE%20Cost%20of%20Capital.pdf'],['Solar yield','136 sites on Coal India\'s closure list','Global Solar Atlas','https://globalsolaratlas.info/'],['Mine closure','3 years of works, 2 of monitoring, then 90% of the deposit back','Ministry of Coal guidelines 2025','https://coal.gov.in/sites/default/files/2025-01/31-01-2025a-act.pdf'],['Land and crop share','2 ha per MW on the ground, 88% cropped under panels','AgriPV Guideline for India','https://india-germany-gsdp.info/public/front/img/publication/pdf/1760071591.pdf'],['Agrivoltaic density','0.42 MWp per ha, converted to AC','TERI','https://www.teriin.org/policy-brief/agri-photovoltaics-potential-india-pathways-sustainable-energy-food-solutions'],['Life, debt share and depreciation','Regulated norms','CERC tariff regulations 2024','https://cercind.gov.in/regulations/189-Noti.pdf'],['Jobs per MW','3.5 for solar, 2 more for farming','Auroville Consulting','https://www.aurovilleconsulting.com/agrivoltaics-energy-benefits-india/'],['Crop costs','From field studies of each crop. For example, ginger','Shinde et al. 2020','https://doi.org/10.20546/ijcmas.2020.912.066'],['Rock weathering yield gain','9% in a central India trial','Kumar et al., EGU 2026','https://meetingorganizer.copernicus.org/EGU26/EGU26-20855.html']].map(([a,b,c,l])=>`<li><b>${a}:</b> ${b}. <a href="${l}">${c}</a></li>`).join('')+'<li><b>Crop mix, yields and exchange rate:</b> starting values from another researcher\'s public agrivoltaics dashboard for Indian coal mines.</li><li><b>Placeholders:</b> 250 ha of land (also used as the area still to close) and ₹200,000 per ha for grading are round, illustrative numbers. Type a site\'s own under Site, closure and carbon.</li>';
-const start=d=>{let s=d&&d.p?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}if(s&&s.p&&s.p.crops){p={...copy(D),...s.p};sc=NM[s.sc]?s.sc:'S2';u=s.u==='usd'?'usd':'inr'}fill();show()};
-const h=window.claude?.hot;h?.snapshot?.(()=>({p,sc,u}));h?.ready?h.ready(start):start(h?.data);
-const ro=new ResizeObserver(draw);ro.observe($('cum'));
-}</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Coal mine to solar model</title>
+    <meta
+      name="description"
+      content="Interactive financial model for putting solar or agrivoltaics on closed coal mine land in India."
+    />
+    <meta
+      name="claude:search"
+      content="Interactive financial model dashboard for putting solar or agrivoltaics on closed coal mine land in India. Drag sliders for power value, upfront cost, discount rate and solar yield, and compare three options by NPV, IRR, LCOE, payback, carbon and jobs, with cash flow, waterfall and sensitivity charts. Deep green header, white below."
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#fff, #0c1a17);
+        --ink: light-dark(#10231f, #e9f2ee);
+        --mut: light-dark(#4b5f59, #a5b8b1);
+        --line: light-dark(#cfdad6, #2b403a);
+        --deep: light-dark(#00463c, #003029);
+        --lime: #e6f5c8;
+        --soft: light-dark(#eef6df, #14302a);
+        --s1: light-dark(#b57600, #f0b445);
+        --s2: light-dark(#00705f, #7cc7a8);
+        --s3: light-dark(#4257b8, #a3b3ff);
+        --up: light-dark(#00705f, #7cc7a8);
+        --dn: light-dark(#d9503b, #ff8b78);
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.5 Inter,
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      .w {
+        max-width: 1240px;
+        margin: auto;
+        padding-inline: clamp(16px, 4vw, 40px);
+      }
+      h1,
+      h2,
+      .n {
+        font-family: 'Inter Tight', Inter, system-ui, sans-serif;
+        font-weight: 700;
+        line-height: 1.1;
+        margin: 0;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(30px, 4.4vw, 46px);
+      }
+      h2 {
+        font-size: 24px;
+      }
+      p {
+        margin: 0;
+        max-width: 72ch;
+      }
+      :focus-visible {
+        outline: 3px solid #ff6f59;
+        outline-offset: 2px;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 3px;
+      }
+      header {
+        background: var(--deep);
+        color: #fff;
+        padding-block: 26px 30px;
+      }
+      .kick {
+        color: var(--lime);
+        font-size: 15px;
+        margin-bottom: 12px;
+      }
+      .sub {
+        color: var(--lime);
+        margin-top: 12px;
+      }
+      .opt {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0 28px;
+        margin-top: 26px;
+      }
+      .opt > div {
+        border-top: 4px solid var(--c);
+        padding-top: 12px;
+      }
+      .opt .n {
+        font-size: clamp(26px, 4vw, 42px);
+        display: block;
+        margin: 4px 0;
+        white-space: nowrap;
+      }
+      .opt small {
+        font-size: 14px;
+        color: #dbe8e3;
+        display: block;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 350px) minmax(0, 1fr);
+        gap: clamp(28px, 4vw, 56px);
+        padding-block: 32px 48px;
+        align-items: start;
+      }
+      .side {
+        display: grid;
+        gap: 18px;
+      }
+      @media (min-width: 960px) {
+        .side {
+          position: sticky;
+          top: 0;
+          max-height: 100vh;
+          overflow-y: auto;
+          padding: 16px 10px 16px 0;
+        }
+      }
+      .sl label {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 15px;
+        font-weight: 500;
+      }
+      .sl output {
+        font-weight: 600;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .sl input {
+        width: 100%;
+        height: 32px;
+        margin: 0;
+        accent-color: var(--s2);
+        display: block;
+      }
+      .sl .e {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        color: var(--mut);
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+      button,
+      select,
+      input[type='number'] {
+        font:
+          500 16px Inter,
+          sans-serif;
+        min-height: 44px;
+        border: 1px solid var(--mut);
+        border-radius: 4px;
+        background: var(--bg);
+        color: var(--ink);
+        padding: 8px 12px;
+      }
+      button {
+        cursor: pointer;
+      }
+      button[aria-pressed='true'],
+      .go {
+        background: var(--deep);
+        border-color: var(--deep);
+        color: #fff;
+      }
+      details {
+        border-top: 1px solid var(--line);
+        padding-top: 6px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+      }
+      summary::before {
+        content: '+';
+        width: 22px;
+        font-size: 20px;
+      }
+      details[open] > summary::before {
+        content: '−';
+      }
+      .f {
+        display: grid;
+        gap: 12px;
+        padding-bottom: 12px;
+      }
+      .f label {
+        font-size: 14px;
+        font-weight: 500;
+        display: grid;
+        gap: 4px;
+      }
+      .f input,
+      .f select {
+        width: 100%;
+      }
+      [aria-invalid='true'] {
+        border: 2px solid var(--dn) !important;
+      }
+      .f em {
+        font-style: normal;
+        font-size: 13px;
+        font-weight: 600;
+        background: var(--soft);
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        padding: 1px 6px;
+        margin-left: 4px;
+      }
+      .crop {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        border-top: 1px solid var(--line);
+        padding-top: 10px;
+      }
+      .crop b {
+        grid-column: 1/-1;
+      }
+      .charts {
+        display: grid;
+        gap: 44px;
+      }
+      .cd {
+        display: grid;
+        gap: 6px;
+      }
+      .cd p {
+        color: var(--mut);
+        font-size: 15px;
+      }
+      svg {
+        display: block;
+        width: 100%;
+      }
+      svg text {
+        font:
+          13px Inter,
+          sans-serif;
+        fill: var(--mut);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 15px;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        padding: 9px 8px;
+        border-bottom: 1px solid var(--line);
+        text-align: right;
+        vertical-align: top;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+        padding-left: 0;
+      }
+      th {
+        font-weight: 600;
+      }
+      .bar {
+        display: grid;
+        grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
+        gap: 12px;
+        align-items: center;
+        font-size: 15px;
+        margin-top: 8px;
+      }
+      .bar .t {
+        position: relative;
+        height: 26px;
+      }
+      .bar i {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+      }
+      .bar u {
+        position: absolute;
+        top: 2px;
+        font-size: 13px;
+        text-decoration: none;
+        padding-inline: 6px;
+        white-space: nowrap;
+      }
+      .bar .t::after {
+        content: '';
+        position: absolute;
+        left: var(--z, 50%);
+        top: -4px;
+        bottom: -4px;
+        width: 1.5px;
+        background: var(--ink);
+      }
+      .foot {
+        background: var(--soft);
+        padding-block: 36px;
+      }
+      .foot .g {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px clamp(28px, 5vw, 64px);
+      }
+      .foot ul {
+        margin: 10px 0 0;
+        padding-left: 20px;
+        display: grid;
+        gap: 8px;
+        font-size: 15px;
+      }
+      #msg {
+        color: var(--dn);
+        font-size: 14px;
+        min-height: 21px;
+      }
+      @media (max-width: 959px) {
+        main {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .foot .g {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 560px) {
+        .opt {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 16px;
+        }
+        th,
+        td {
+          padding: 8px 4px;
+        }
+        table {
+          font-size: 13px;
+        }
+        .bar {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 2px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="w">
+        <p class="kick">
+          Duke master's project working model. Closed coal mine land in India, reused for solar.
+          <b>Land area and grading cost are placeholders, not a real mine's figures.</b>
+        </p>
+        <h1 id="ttl"></h1>
+        <p class="sub" id="sub"></p>
+        <div class="opt" id="opt" aria-live="polite"></div>
+      </div>
+    </header>
+    <main class="w">
+      <div class="side">
+        <div class="row" style="justify-content: space-between">
+          <h2>Change the inputs</h2>
+          <button id="reset" type="button">Reset</button>
+        </div>
+        <div id="sl" style="display: grid; gap: 14px"></div>
+        <div class="row" role="group" aria-label="Currency">
+          <button type="button" data-u="inr">₹ crore</button
+          ><button type="button" data-u="usd">US$ million</button>
+        </div>
+        <div id="msg" role="status"></div>
+        <details>
+          <summary>Site, closure and carbon</summary>
+          <div class="f" id="site"></div>
+        </details>
+        <details>
+          <summary>Crops under the panels</summary>
+          <div class="f" id="crops"></div>
+        </details>
+      </div>
+      <div class="charts">
+        <section class="cd">
+          <h2>Cash position over the project's life</h2>
+          <p id="cumcap"></p>
+          <svg
+            id="cum"
+            height="320"
+            role="img"
+            aria-label="Line chart of cumulative cash flow for the three options"
+          ></svg>
+        </section>
+        <section class="cd">
+          <div class="row" style="justify-content: space-between">
+            <h2 id="wt"></h2>
+            <div class="row" role="group" aria-label="Option shown">
+              <button type="button" data-s="S1">S1</button><button type="button" data-s="S2">S2</button
+              ><button type="button" data-s="S3">S3</button>
+            </div>
+          </div>
+          <p id="wcap"></p>
+          <div id="wf"></div>
+        </section>
+        <section class="cd">
+          <h2 id="tt"></h2>
+          <p id="tcap"></p>
+          <div id="tor"></div>
+        </section>
+        <section class="cd">
+          <h2>All results</h2>
+          <div id="tab"></div>
+        </section>
+      </div>
+    </main>
+    <section class="foot">
+      <div class="w g">
+        <div>
+          <h2>How it works</h2>
+          <ul>
+            <li>
+              <b>S1</b> is ground-mount solar. <b>S2</b> raises the panels so crops can grow beneath them.
+              <b>S3</b> adds enhanced rock weathering: crushed basalt spread on the cropped land.
+            </li>
+            <li>One crore (cr) is 10 million rupees, and one lakh is 100,000.</li>
+            <li>
+              The model runs 25 years of cash flow after tax, at 2026 prices. NPV uses the discount rate with
+              inflation removed.
+            </li>
+            <li>
+              Power is valued at what the buyer saves by using it, net of grid losses and charges for
+              Jharkhand.
+            </li>
+            <li>Mine closure is charged to all three options, less the closure deposit refund.</li>
+            <li>
+              Carbon credits are off by default. No Indian credit had traded by December 9, 2026, and
+              eligibility isn't established.
+            </li>
+            <li>
+              This page is a port of the team's Excel model, version 12. Given the same inputs, its results
+              matched the workbook in 12 test cases.
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h2>Where the main inputs come from</h2>
+          <ul id="src"></ul>
+        </div>
+      </div>
+    </section>
+    <script src="model.js"></script>
+    <script>
+      {
+        const $ = (i) => document.getElementById(i),
+          { DEFAULTS: D, PLACEHOLDERS: PH, run, scenario } = MineSolar,
+          copy = (o) => JSON.parse(JSON.stringify(o));
+        const NM = { S1: 'Ground-mount solar', S2: 'Agrivoltaics', S3: 'Agrivoltaics + rock weathering' },
+          CL = { S1: 'var(--s1)', S2: 'var(--s2)', S3: 'var(--s3)' };
+        const pc = (v, d = 1) => (v == null ? 'None' : (v * 100).toFixed(d).replace('-', '−') + '%'),
+          nf = (v, d = 0) =>
+            v
+              .toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })
+              .replace('-', '−');
+        const SL = [
+          ['power', 'Value of solar power', 3.14, 6.25, 0.01, (v) => '₹' + v.toFixed(2) + '/kWh'],
+          [
+            'capex',
+            'Upfront cost, ground mount',
+            3.6783195,
+            5.1277785,
+            0.01,
+            (v) => '₹' + v.toFixed(2) + ' cr/MW',
+          ],
+          ['wacc', 'Discount rate', 0.083, 0.11, 0.0005, (v) => pc(v, 2)],
+          ['pvout', 'Solar yield', 1287.76, 1630.16, 1, (v) => nf(v) + ' kWh/kWp'],
+          ['grant', 'Grant, share of solar cost', 0, 0.3, 0.01, (v) => pc(v, 0)],
+          ['target', 'Target return', 0.083, 0.11, 0.0005, (v) => pc(v, 2)],
+          ['farmShare', 'Farm income to the project', 0, 1, 0.01, (v) => pc(v, 0)],
+        ];
+        const SI = [
+          ['mw', 'Plant capacity, MW', 0.1, 5000, 1],
+          ['land', 'Land available, ha', 0.1, 1e5, 1],
+          ['grading', 'Grading cost, ₹ per ha', 0, 1e8, 1],
+          ['mineType', 'Mine type', ['Opencast', 'Underground']],
+          ['closeArea', 'Mine area still to close, ha', 0, 1e5, 1],
+          ['closeShare', 'Closure work still to do, %', 0, 100, 100],
+          ['credits', 'Count carbon credits at US$10 per ton', ['No', 'Yes']],
+          ['fx', 'Rupees per US dollar', 1, 1000, 1],
+          ['keep', 'Crop yield kept under panels, %', 0, 200, 100],
+          ['erwYield', 'Yield gain from rock weathering, %', 0, 100, 100],
+        ];
+        const CF = [
+          ['share', 'Share of land, %', 0, 100, 100],
+          ['yield', 'Yield, t/ha', 0, 1000, 1],
+          ['price', 'Price, ₹/t', 0, 1e7, 1],
+          ['cost', 'Cost, ₹/ha', 0, 1e8, 1],
+        ];
+        let p = copy(D),
+          sc = 'S2',
+          u = 'inr';
+        // Slider positions run 0..n, so each end and the default give the exact sourced value.
+        const pos = ([k, , a, b, st], v) => Math.round((v - a) / st),
+          val = ([k, , a, b, st], i, n) => {
+            const v = i >= n ? b : a + i * st;
+            return Math.abs(v - D[k]) < st * 0.501 ? D[k] : v;
+          };
+        const steps = (s) => Math.ceil((s[3] - s[2]) / s[4] - 1e-9);
+        $('sl').innerHTML = SL.map(
+          (s) =>
+            `<div class="sl"><label for="${s[0]}"><span>${s[1]}</span><output id="o-${s[0]}"></output></label><input type="range" id="${s[0]}" min="0" max="${steps(s)}" step="1"><div class="e"><span>${s[5](s[2])}</span><span>${s[5](s[3])}</span></div></div>`,
+        ).join('');
+        $('site').innerHTML = SI.map(
+          ([k, l, a]) =>
+            `<label for="${k}"><span>${l}${PH.includes(k) ? ' <em>Placeholder</em>' : ''}</span>${Array.isArray(a) ? `<select id="${k}">${a.map((x) => `<option>${x}</option>`).join('')}</select>` : `<input type="number" id="${k}" step="any" inputmode="decimal">`}</label>`,
+        ).join('');
+        $('crops').innerHTML =
+          '<p style="font-size:14px;color:var(--mut)">Prices are as published in each study, not adjusted for inflation. Shares must total 100% or less; the rest is unplanted.</p>' +
+          D.crops
+            .map(
+              (c, i) =>
+                `<div class="crop"><b>${c.name}</b>${CF.map(([k, l]) => `<label for="c${i}-${k}">${l}<input type="number" id="c${i}-${k}" step="any" inputmode="decimal"></label>`).join('')}</div>`,
+            )
+            .join('');
+        const r6 = (v) => +v.toFixed(6);
+        const fill = () => {
+          for (const s of SL) $(s[0]).value = p[s[0]] >= s[3] ? steps(s) : pos(s, p[s[0]]);
+          for (const [k, , a, , m] of SI)
+            $(k).value = k === 'credits' ? (p[k] ? 'Yes' : 'No') : Array.isArray(a) ? p[k] : r6(p[k] * m);
+          p.crops.forEach((c, i) => CF.forEach(([k, , , , m]) => ($(`c${i}-${k}`).value = r6(c[k] * m))));
+        };
+        const unit = () => (u === 'usd' ? 10 / p.fx : 1),
+          mon = (v, d = 1) => {
+            const x = v * unit(),
+              s = x.toFixed(d);
+            return (
+              (+s < 0 ? '−' : '') +
+              (u === 'usd' ? '$' : '₹') +
+              Math.abs(+s).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) +
+              (u === 'usd' ? 'M' : ' cr')
+            );
+          },
+          per = (v, d = 2) =>
+            v == null
+              ? 'None'
+              : (v < 0 ? '−' : '') +
+                (u === 'usd' ? '$' + Math.abs(v / p.fx).toFixed(d + 1) : '₹' + Math.abs(v).toFixed(d));
+        let R;
+        const draw = () => {
+          const s = $('cum'),
+            W = s.clientWidth,
+            H = 320,
+            L = 52,
+            B = 30,
+            T = W < 520 ? 80 : 12,
+            rt = 16,
+            G = W < 520 ? 4 : 12;
+          if (!W || !R) return;
+          const k = unit(),
+            S = ['S1', 'S2', 'S3'].map((i) => R[i].cum.map((v) => v * k)),
+            all = S.flat();
+          let lo = Math.min(0, ...all),
+            hi = Math.max(0, ...all);
+          const raw = (hi - lo) / 5,
+            g = 10 ** Math.floor(Math.log10(raw)),
+            st = [1, 2, 5, 10].map((x) => x * g).find((x) => x >= raw);
+          lo = Math.floor(lo / st) * st;
+          hi = Math.ceil(hi / st) * st;
+          const X = (t) => L + (t / 25) * (W - L - rt),
+            Y = (v) => T + ((hi - v) / (hi - lo)) * (H - T - B);
+          let o = '';
+          for (let i = Math.round(lo / st); i <= Math.round(hi / st); i++)
+            o += `<line x1="${L}" x2="${W - rt}" y1="${Y(i * st)}" y2="${Y(i * st)}" style="stroke:var(${i ? '--line' : '--ink'})"/><text x="${L - 8}" y="${Y(i * st) + 4}" text-anchor="end">${nf(+(i * st).toFixed(2), st < 1 ? 1 : 0)}</text>`;
+          for (let t = 0; t <= 25; t += 5)
+            o += `<text x="${X(t)}" y="${H - 8}" text-anchor="${t ? 'middle' : 'start'}">${t ? t : 'Year 0'}</text>`;
+          S.forEach(
+            (d, i) =>
+              (o += `<polyline points="${d.map((v, t) => X(t) + ',' + Y(v)).join(' ')}" style="fill:none;stroke:${Object.values(CL)[i]};stroke-width:3;stroke-linejoin:round${i === 2 ? ';stroke-dasharray:7 5' : ''}"/>`),
+          );
+          ['S1', 'S2', 'S3'].forEach(
+            (n, i) =>
+              (o += `<line x1="${L + 12}" x2="${L + 36}" y1="${G + 12 + i * 20}" y2="${G + 12 + i * 20}" style="stroke:${CL[n]};stroke-width:3${i === 2 ? ';stroke-dasharray:7 5' : ''}"/><text x="${L + 44}" y="${G + 16 + i * 20}" style="fill:var(--ink)">${NM[n]}</text>`),
+          );
+          s.innerHTML = o;
+        };
+        const show = () => {
+          R = run(p);
+          const O = ['S1', 'S2', 'S3'].map((i) => R[i]),
+            best = O.reduce((a, b) => (b.npv > a.npv ? b : a)),
+            pos3 = O.filter((x) => x.npv > 0).length;
+          for (const s of SL) $('o-' + s[0]).textContent = s[5](p[s[0]]);
+          $('ttl').textContent =
+            pos3 === 0
+              ? 'None of the three options pays for itself at these settings'
+              : `${NM[best.id]} is worth the most: ${mon(best.npv)} in today's money`;
+          $('sub').textContent =
+            pos3 === 0
+              ? `${NM[best.id]} comes closest. Power would need to be worth ${per(best.breakeven)} per kWh for it to earn the target return.`
+              : pos3 === 3
+                ? 'All three options have a positive net present value (NPV) after tax and mine closure.'
+                : `${pos3} of the 3 options ${pos3 === 1 ? 'has' : 'have'} a positive net present value (NPV) after tax and mine closure.`;
+          $('opt').innerHTML = O.map(
+            (x) =>
+              `<div style="--c:${{ S1: '#f0b445', S2: '#7cc7a8', S3: '#a3b3ff' }[x.id]}"><small>${NM[x.id]}</small><span class="n">${mon(x.npv)}</span><small>NPV. ${x.irr == null ? 'No return' : pc(x.irr) + ' real return'}, ${x.payback ? 'paid back in year ' + x.payback : 'never paid back'}</small></div>`,
+          ).join('');
+          $('cumcap').textContent =
+            `Cumulative cash after tax, before discounting, ${u === 'usd' ? 'US$ million' : '₹ crore'} at 2026 prices. The line crosses zero in the payback year.`;
+          const x = R[sc],
+            b = x.bridge,
+            it = [
+              ['Power savings', b.own],
+              ['Farm, credits and other revenue', b.other],
+              ['Operation and maintenance', b.om],
+              ['Grid charges and duty', b.grid],
+              ['Soil, farm and rock costs', b.soil],
+              ['Upfront cost and site works', b.capex],
+              ['Grant', b.grant],
+              ['Inverter replacement', b.inverter],
+              ['Tax', b.tax],
+              ['Mine closure, net of refund', b.closure],
+            ].filter((i) => Math.abs(i[1]) > 1e-9);
+          let c = 0;
+          const q = it.map(([n, v]) => {
+            const a = c;
+            c += v;
+            return [n, v, Math.min(a, c), Math.max(a, c)];
+          });
+          q.push(['Net present value', c, Math.min(0, c), Math.max(0, c), 1]);
+          const lo = Math.min(...q.map((i) => i[2])),
+            hi = Math.max(...q.map((i) => i[3])),
+            sp = hi - lo || 1,
+            P = (v) => ((v - lo) / sp) * 78 + (lo < 0 ? 2 : 0);
+          $('wt').textContent = 'From power savings to NPV';
+          $('wcap').textContent =
+            `${NM[sc]}. Each bar is a value in today's money, and the last is what's left.`;
+          $('wf').innerHTML = q
+            .map(
+              ([n, v, a, z, tot]) =>
+                `<div class="bar" style="--z:${P(0)}%"><span${tot ? ' style="font-weight:600"' : ''}>${n}</span><div class="t"><i style="left:${P(a)}%;width:${Math.max(0.4, P(z) - P(a))}%;background:${tot ? CL[sc] : v < 0 ? 'var(--dn)' : 'var(--up)'}"></i><u style="left:${P(z)}%">${mon(v)}</u></div></div>`,
+            )
+            .join('');
+          const tn = SL.filter((s) => s[0] !== 'target')
+              .map((s) => [
+                s[1],
+                ...[s[2], s[3]].map((v) => [s[5](v), scenario({ ...p, [s[0]]: v }, sc).npv - x.npv]),
+              ])
+              .sort(
+                (m, n) =>
+                  Math.max(Math.abs(n[1][1]), Math.abs(n[2][1])) -
+                  Math.max(Math.abs(m[1][1]), Math.abs(m[2][1])),
+              ),
+            mx = Math.max(...tn.flatMap((t) => [Math.abs(t[1][1]), Math.abs(t[2][1])])) || 1;
+          $('tt').textContent = `${tn[0][0]} moves NPV the most`;
+          $('tcap').textContent =
+            `${NM[sc]}. Change in NPV when each input goes to the low or high end of its sourced range and the rest stay put.`;
+          $('tor').innerHTML = tn
+            .map(
+              (t) =>
+                `<div class="bar"><span>${t[0]}<br><small style="color:var(--mut)">${t[1][0]} to ${t[2][0]}</small></span><div class="t">${[
+                  t[1],
+                  t[2],
+                ]
+                  .filter((e) => Math.abs(e[1]) > 1e-9)
+                  .map((e) => {
+                    const s = e[1] < 0 ? 'right' : 'left',
+                      w = (Math.abs(e[1]) / mx) * 31;
+                    return `<i style="${s}:50%;width:${w}%;background:${e[1] < 0 ? 'var(--dn)' : 'var(--up)'}"></i><u style="${s}:${50 + w}%">${e[1] > 0 ? '+' : ''}${mon(e[1], e[1] * unit() > -1 && e[1] * unit() < 1 ? 1 : 0)}</u>`;
+                  })
+                  .join('')}</div></div>`,
+            )
+            .join('');
+          const T = [
+            ['NPV', (x) => mon(x.npv)],
+            [
+              'NPV per hectare',
+              (x) =>
+                u === 'usd' ? '$' + nf((x.npvPerHa * 100) / p.fx) + 'k' : '₹' + nf(x.npvPerHa, 1) + ' lakh',
+            ],
+            ['Real return (IRR)', (x) => pc(x.irr)],
+            [
+              'Return above target',
+              (x) => (x.margin == null ? 'None' : (x.margin * 100).toFixed(1).replace('-', '−') + ' pts'),
+            ],
+            ['Power value to break even, per kWh', (x) => per(x.breakeven)],
+            ['Cost of power (LCOE), per kWh', (x) => per(x.lcoe)],
+            ['Payback year', (x) => x.payback ?? 'None'],
+            ['Lowest debt cover', (x) => (x.dscr == null ? 'None' : x.dscr.toFixed(2) + '×')],
+            ['Upfront investment', (x) => mon(x.upfront)],
+            ['Land needed, ha', (x) => nf(x.land) + (x.land > p.land * 1.000001 ? ' (too big)' : '')],
+            ['Cropped land, ha', (x) => nf(x.cropHa)],
+            ['Farm net income, year 1', (x) => mon(x.farmNet)],
+            ["Farmers' share, today's value", (x) => mon(x.npvFarmers)],
+            ['Power in year 1, MWh', (x) => nf(x.gen1)],
+            ['CO₂ avoided, million t', (x) => nf(x.co2Avoided / 1e6, 2)],
+            ['CO₂ removed by rock, t', (x) => nf(x.co2Removed)],
+            ['Jobs to build and run, job-years', (x) => nf(x.jobs)],
+            ['Jobs over the life, job-years', (x) => nf(x.jobsLife)],
+          ];
+          $('tab').innerHTML =
+            `<table><thead><tr><th>Result</th><th>S1</th><th>S2</th><th>S3</th></tr></thead><tbody>${T.map(([n, f]) => `<tr><td>${n}</td>${O.map((x) => `<td>${f(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+          document
+            .querySelectorAll('[data-s]')
+            .forEach((e) => e.setAttribute('aria-pressed', e.dataset.s === sc));
+          document
+            .querySelectorAll('[data-u]')
+            .forEach((e) => e.setAttribute('aria-pressed', e.dataset.u === u));
+          draw();
+        };
+        const read = () => {
+          const n = copy(p);
+          let err = '';
+          const num = (id, l, a, b, m) => {
+            const e = $(id),
+              v = e.valueAsNumber,
+              ok = v >= a && v <= b;
+            e.setAttribute('aria-invalid', !ok);
+            if (!ok && !err) err = `${l} must be from ${a} to ${nf(b)}.`;
+            return v / m;
+          };
+          for (const [k, l, a, b, m] of SI)
+            n[k] =
+              k === 'credits'
+                ? $(k).value === 'Yes'
+                : Array.isArray(a)
+                  ? $(k).value
+                  : num(k, l.split(',')[0], a, b, m);
+          n.crops.forEach((c, i) =>
+            CF.forEach(
+              ([k, l, a, b, m]) =>
+                (c[k] = num(`c${i}-${k}`, c.name + ' ' + l.split(',')[0].toLowerCase(), a, b, m)),
+            ),
+          );
+          if (!err && n.crops.reduce((s, c) => s + c.share, 0) > 1.000001)
+            err = 'Crop shares add up to more than 100%.';
+          if (!err && n.land !== p.land && p.closeArea === p.land && n.closeArea === p.closeArea) {
+            n.closeArea = n.land;
+            $('closeArea').value = r6(n.land);
+          }
+          $('msg').textContent = err ? err + ' Results show the last valid inputs.' : '';
+          if (!err) {
+            p = n;
+            show();
+            save();
+          }
+        };
+        const KEY = 'mine-solar-v2',
+          save = () => {
+            try {
+              localStorage.setItem(KEY, JSON.stringify({ p, sc, u }));
+            } catch {}
+          };
+        $('sl').addEventListener('input', (e) => {
+          const s = SL.find((s) => s[0] === e.target.id);
+          p[s[0]] = val(s, +e.target.value, steps(s));
+          show();
+          save();
+        });
+        for (const i of ['site', 'crops']) $(i).addEventListener('input', read);
+        document.addEventListener('click', (e) => {
+          const d = e.target.dataset || {};
+          if (d.s) sc = d.s;
+          else if (d.u) u = d.u;
+          else return;
+          show();
+          save();
+        });
+        $('reset').addEventListener('click', () => {
+          p = copy(D);
+          $('msg').textContent = '';
+          document.querySelectorAll('[aria-invalid]').forEach((e) => e.removeAttribute('aria-invalid'));
+          fill();
+          show();
+          save();
+        });
+        $('src').innerHTML =
+          [
+            [
+              'Value of power',
+              'Central Coalfields savings in FY25, scaled to the 2026-27 tariff',
+              'JSERC order for DVC',
+              'https://jserc.org/pdf/tariff_order/DVC-2026.pdf',
+            ],
+            [
+              'Upfront cost',
+              'Indian module price from November 2026',
+              'Premier Energies earnings call',
+              'https://stockanalysis.com/quote/nse/PREMIERENE/transcripts/716159-q2-26-27/',
+            ],
+            [
+              'Discount rate',
+              '8.3% to 11.0% for Indian solar',
+              'IEEFA and University of Oxford',
+              'https://ieefa.org/sites/default/files/2025-12/DP_Review%20Paper_RE%20Cost%20of%20Capital.pdf',
+            ],
+            [
+              'Solar yield',
+              "136 sites on Coal India's closure list",
+              'Global Solar Atlas',
+              'https://globalsolaratlas.info/',
+            ],
+            [
+              'Mine closure',
+              '3 years of works, 2 of monitoring, then 90% of the deposit back',
+              'Ministry of Coal guidelines 2025',
+              'https://coal.gov.in/sites/default/files/2025-01/31-01-2025a-act.pdf',
+            ],
+            [
+              'Land and crop share',
+              '2 ha per MW on the ground, 88% cropped under panels',
+              'AgriPV Guideline for India',
+              'https://india-germany-gsdp.info/public/front/img/publication/pdf/1760071591.pdf',
+            ],
+            [
+              'Agrivoltaic density',
+              '0.42 MWp per ha, converted to AC',
+              'TERI',
+              'https://www.teriin.org/policy-brief/agri-photovoltaics-potential-india-pathways-sustainable-energy-food-solutions',
+            ],
+            [
+              'Life, debt share and depreciation',
+              'Regulated norms',
+              'CERC tariff regulations 2024',
+              'https://cercind.gov.in/regulations/189-Noti.pdf',
+            ],
+            [
+              'Jobs per MW',
+              '3.5 for solar, 2 more for farming',
+              'Auroville Consulting',
+              'https://www.aurovilleconsulting.com/agrivoltaics-energy-benefits-india/',
+            ],
+            [
+              'Crop costs',
+              'From field studies of each crop. For example, ginger',
+              'Shinde et al. 2020',
+              'https://doi.org/10.20546/ijcmas.2020.912.066',
+            ],
+            [
+              'Rock weathering yield gain',
+              '9% in a central India trial',
+              'Kumar et al., EGU 2026',
+              'https://meetingorganizer.copernicus.org/EGU26/EGU26-20855.html',
+            ],
+          ]
+            .map(([a, b, c, l]) => `<li><b>${a}:</b> ${b}. <a href="${l}">${c}</a></li>`)
+            .join('') +
+          "<li><b>Crop mix, yields and exchange rate:</b> starting values from another researcher's public agrivoltaics dashboard for Indian coal mines.</li><li><b>Placeholders:</b> 250 ha of land (also used as the area still to close) and ₹200,000 per ha for grading are round, illustrative numbers. Type a site's own under Site, closure and carbon.</li>";
+        const start = (d) => {
+          let s = d && d.p ? d : null;
+          if (!s)
+            try {
+              s = JSON.parse(localStorage.getItem(KEY));
+            } catch {}
+          if (s && s.p && s.p.crops) {
+            p = { ...copy(D), ...s.p };
+            sc = NM[s.sc] ? s.sc : 'S2';
+            u = s.u === 'usd' ? 'usd' : 'inr';
+          }
+          fill();
+          show();
+        };
+        const h = window.claude?.hot;
+        h?.snapshot?.(() => ({ p, sc, u }));
+        h?.ready ? h.ready(start) : start(h?.data);
+        const ro = new ResizeObserver(draw);
+        ro.observe($('cum'));
+      }
+    </script>
+  </body>
+</html>
